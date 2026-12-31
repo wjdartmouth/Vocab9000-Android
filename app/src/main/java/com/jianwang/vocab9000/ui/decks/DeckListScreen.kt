@@ -38,7 +38,7 @@ import androidx.compose.ui.unit.dp
 import com.jianwang.vocab9000.AppContainer
 import com.jianwang.vocab9000.R
 import com.jianwang.vocab9000.data.entity.DeckEntity
-import com.jianwang.vocab9000.data.repository.StatsService
+import com.jianwang.vocab9000.ui.localizedDeckTitle
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -48,12 +48,14 @@ fun DeckListScreen(
     onOpenDeck: (String) -> Unit,
 ) {
     val decks by container.db.deckDao().observeAll().collectAsState(initial = emptyList())
+    val progress by container.db.progressDao().observeAll().collectAsState(initial = emptyList())
+    val allCards by container.db.flashCardDao().observeAll().collectAsState(initial = emptyList())
     var stats by remember { mutableStateOf<Map<String, Triple<Int, Int, Int>>>(emptyMap()) }
     var showCreate by remember { mutableStateOf(false) }
     var newTitle by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
 
-    LaunchedEffect(decks) {
+    LaunchedEffect(decks, progress, allCards) {
         container.catalog.loadIfNeeded()
         val map = mutableMapOf<String, Triple<Int, Int, Int>>()
         for (d in decks) {
@@ -100,7 +102,7 @@ fun DeckListScreen(
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(
-                                StatsService.localizedDeckTitle(deck.title),
+                                localizedDeckTitle(deck.title),
                                 style = MaterialTheme.typography.titleMedium,
                             )
                             if (deck.isBuiltIn) {

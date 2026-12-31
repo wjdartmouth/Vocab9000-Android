@@ -9,6 +9,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 class CatalogStore private constructor(private val appContext: Context) {
@@ -18,41 +20,49 @@ class CatalogStore private constructor(private val appContext: Context) {
     private val _isLoaded = MutableStateFlow(false)
     val isLoaded: StateFlow<Boolean> = _isLoaded.asStateFlow()
 
+    private val _loadFailed = MutableStateFlow(false)
+    val loadFailed: StateFlow<Boolean> = _loadFailed.asStateFlow()
+
+    private val loadMutex = Mutex()
     private var byLetter: Map<String, List<CatalogEntry>> = emptyMap()
     private var byId: Map<String, CatalogEntry> = emptyMap()
 
     suspend fun loadIfNeeded() {
         if (_isLoaded.value) return
-        withContext(Dispatchers.IO) {
-            try {
-                appContext.assets.open("longman9000.json").use { stream ->
-                    val json = stream.bufferedReader().readText()
-                    val arr: JsonArray = JsonParser.parseString(json).asJsonArray
-                    val decoded = ArrayList<CatalogEntry>(arr.size())
-                    for (el in arr) {
-                        val o = el.asJsonObject
-                        val word = o.get("word")?.asString ?: continue
-                        decoded += CatalogEntry(
-                            word = word,
-                            pos = optionalString(o, "pos"),
-                            keyPos = optionalString(o, "keyPos"),
-                            sense = optionalString(o, "sense"),
-                            ja = optionalString(o, "ja"),
-                            zhHans = optionalString(o, "zhHans"),
-                            zhHant = optionalString(o, "zhHant"),
-                            phonetic = optionalString(o, "phonetic"),
-                            band = optionalString(o, "band"),
-                            freq = optionalStringList(o, "freq"),
-                        )
+        loadMutex.withLock {
+            if (_isLoaded.value) return
+            withContext(Dispatchers.IO) {
+                try {
+                    appContext.assets.open("longman9000.json").use { stream ->
+                        val json = stream.bufferedReader().readText()
+                        val arr: JsonArray = JsonParser.parseString(json).asJsonArray
+                        val decoded = ArrayList<CatalogEntry>(arr.size())
+                        for (el in arr) {
+                            val o = el.asJsonObject
+                            val word = o.get("word")?.asString ?: continue
+                            decoded += CatalogEntry(
+                                word = word,
+                                pos = optionalString(o, "pos"),
+                                keyPos = optionalString(o, "keyPos"),
+                                sense = optionalString(o, "sense"),
+                                ja = optionalString(o, "ja"),
+                                zhHans = optionalString(o, "zhHans"),
+                                zhHant = optionalString(o, "zhHant"),
+                                phonetic = optionalString(o, "phonetic"),
+                                band = optionalString(o, "band"),
+                                freq = optionalStringList(o, "freq"),
+                            )
+                        }
+                        _entries.value = decoded
+                        byLetter = decoded.groupBy { it.letter }
+                        byId = decoded.associateBy { it.id }
                     }
-                    _entries.value = decoded
-                    byLetter = decoded.groupBy { it.letter }
-                    byId = decoded.associateBy { it.id }
+                    _loadFailed.value = false
+                    _isLoaded.value = true
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                    _loadFailed.value = true
                 }
-            } catch (e: Exception) {
-                e.printStackTrace()
-            } finally {
-                _isLoaded.value = true
             }
         }
     }

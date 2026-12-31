@@ -10,6 +10,9 @@
     <string name="catalog_all_letters">All</string>
     <string name="catalog_all_pos">All POS</string>
     <string name="catalog_count">%1$d words</string>
+    <string name="catalog_load_failed">Could not load the catalog</string>
+    <string name="catalog_retry">Retry</string>
+    <string name="deck_starter">First 50 words</string>
     <string name="word_not_found">Word not found</string>
     <string name="word_en_def">English definition</string>
     <string name="word_show_en_def">Show English definition</string>
@@ -24,6 +27,8 @@
     <string name="deck_title">Title</string>
     <string name="deck_builtin">Built-in</string>
     <string name="deck_delete">Delete deck</string>
+    <string name="deck_delete_confirm_title">Delete this deck?</string>
+    <string name="deck_delete_confirm_body">The deck and its cards will be removed. This cannot be undone.</string>
     <string name="deck_virtual_hint">Virtual deck. Showing first 100 words as preview.</string>
     <string name="card_add">Add card</string>
     <string name="card_edit">Edit card</string>

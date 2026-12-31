@@ -41,11 +41,11 @@ import androidx.compose.ui.unit.dp
 import com.jianwang.vocab9000.AppContainer
 import com.jianwang.vocab9000.R
 import com.jianwang.vocab9000.data.entity.DeckEntity
-import com.jianwang.vocab9000.data.repository.StatsService
 import com.jianwang.vocab9000.domain.SRSGrade
 import com.jianwang.vocab9000.domain.SRSService
 import com.jianwang.vocab9000.domain.SRSState
 import com.jianwang.vocab9000.domain.StudyItem
+import com.jianwang.vocab9000.ui.localizedDeckTitle
 import com.jianwang.vocab9000.ui.theme.AgainOrange
 import com.jianwang.vocab9000.ui.theme.EasyBlue
 import com.jianwang.vocab9000.ui.theme.HardYellow
@@ -69,6 +69,7 @@ fun StudySessionScreen(
     var enExtra by remember { mutableStateOf<String?>(null) }
     var defLoading by remember { mutableStateOf(false) }
     var defFailed by remember { mutableStateOf(false) }
+    var grading by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     fun reload() {
@@ -102,7 +103,7 @@ fun StudySessionScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(StatsService.localizedDeckTitle(deck?.title.orEmpty())) },
+                title = { Text(localizedDeckTitle(deck?.title.orEmpty())) },
                 navigationIcon = {
                     IconButton(onClick = onDone) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
@@ -269,29 +270,36 @@ fun StudySessionScreen(
                 } else {
                     GradeRow(
                         item = current,
+                        enabled = !grading,
                         onGrade = { grade ->
+                            if (grading) return@GradeRow
+                            grading = true
                             scope.launch {
-                                val preview = SRSService.schedule(
-                                    SRSState(
-                                        easeFactor = current.easeFactor,
-                                        intervalDays = current.intervalDays,
-                                        repetitions = current.repetitions,
-                                        nextReviewDate = current.nextReviewDate,
-                                        lastReviewed = null,
-                                        isLearned = current.isLearned,
-                                    ),
-                                    grade,
-                                )
-                                lastHint = SRSService.formatIntervalHintDays(preview.intervalDays, grade)
-                                container.seed.applyGrade(
-                                    catalogKey = current.catalogKey,
-                                    word = current.front,
-                                    grade = grade,
-                                    flashCardId = current.flashCardId,
-                                )
-                                graded++
-                                showBack = false
-                                index++
+                                try {
+                                    val preview = SRSService.schedule(
+                                        SRSState(
+                                            easeFactor = current.easeFactor,
+                                            intervalDays = current.intervalDays,
+                                            repetitions = current.repetitions,
+                                            nextReviewDate = current.nextReviewDate,
+                                            lastReviewed = null,
+                                            isLearned = current.isLearned,
+                                        ),
+                                        grade,
+                                    )
+                                    lastHint = SRSService.formatIntervalHintDays(preview.intervalDays, grade)
+                                    container.seed.applyGrade(
+                                        catalogKey = current.catalogKey,
+                                        word = current.front,
+                                        grade = grade,
+                                        flashCardId = current.flashCardId,
+                                    )
+                                    graded++
+                                    showBack = false
+                                    index++
+                                } finally {
+                                    grading = false
+                                }
                             }
                         },
                     )
@@ -313,7 +321,7 @@ private fun StatusChip(item: StudyItem) {
 }
 
 @Composable
-private fun GradeRow(item: StudyItem, onGrade: (SRSGrade) -> Unit) {
+private fun GradeRow(item: StudyItem, enabled: Boolean, onGrade: (SRSGrade) -> Unit) {
     val state = SRSState(
         easeFactor = item.easeFactor,
         intervalDays = item.intervalDays,
@@ -329,6 +337,7 @@ private fun GradeRow(item: StudyItem, onGrade: (SRSGrade) -> Unit) {
                 hint = SRSService.formatIntervalHint(state, SRSGrade.AGAIN),
                 color = AgainOrange,
                 modifier = Modifier.weight(1f),
+                enabled = enabled,
                 onClick = { onGrade(SRSGrade.AGAIN) },
             )
             GradeButton(
@@ -336,6 +345,7 @@ private fun GradeRow(item: StudyItem, onGrade: (SRSGrade) -> Unit) {
                 hint = SRSService.formatIntervalHint(state, SRSGrade.HARD),
                 color = HardYellow,
                 modifier = Modifier.weight(1f),
+                enabled = enabled,
                 onClick = { onGrade(SRSGrade.HARD) },
             )
         }
@@ -345,6 +355,7 @@ private fun GradeRow(item: StudyItem, onGrade: (SRSGrade) -> Unit) {
                 hint = SRSService.formatIntervalHint(state, SRSGrade.GOOD),
                 color = LearnedGreen,
                 modifier = Modifier.weight(1f),
+                enabled = enabled,
                 onClick = { onGrade(SRSGrade.GOOD) },
             )
             GradeButton(
@@ -352,6 +363,7 @@ private fun GradeRow(item: StudyItem, onGrade: (SRSGrade) -> Unit) {
                 hint = SRSService.formatIntervalHint(state, SRSGrade.EASY),
                 color = EasyBlue,
                 modifier = Modifier.weight(1f),
+                enabled = enabled,
                 onClick = { onGrade(SRSGrade.EASY) },
             )
         }
@@ -364,10 +376,12 @@ private fun GradeButton(
     hint: String,
     color: androidx.compose.ui.graphics.Color,
     modifier: Modifier,
+    enabled: Boolean,
     onClick: () -> Unit,
 ) {
     Button(
         onClick = onClick,
+        enabled = enabled,
         modifier = modifier,
         colors = ButtonDefaults.buttonColors(containerColor = color),
     ) {

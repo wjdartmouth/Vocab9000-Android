@@ -14,6 +14,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -22,6 +23,7 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -37,8 +39,8 @@ import androidx.compose.ui.unit.dp
 import com.jianwang.vocab9000.AppContainer
 import com.jianwang.vocab9000.R
 import com.jianwang.vocab9000.data.entity.DeckEntity
-import com.jianwang.vocab9000.data.repository.StatsService
 import com.jianwang.vocab9000.domain.CatalogEntry
+import com.jianwang.vocab9000.ui.localizedDeckTitle
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -54,6 +56,7 @@ fun DeckDetailScreen(
     val cards by container.db.flashCardDao().observeForDeck(deckId).collectAsState(initial = emptyList())
     var preview by remember { mutableStateOf<List<CatalogEntry>>(emptyList()) }
     var learnedTotal by remember { mutableStateOf(0 to 0) }
+    var confirmDelete by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     LaunchedEffect(deckId) {
@@ -69,7 +72,7 @@ fun DeckDetailScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(StatsService.localizedDeckTitle(deck?.title.orEmpty())) },
+                title = { Text(localizedDeckTitle(deck?.title.orEmpty())) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
@@ -80,16 +83,7 @@ fun DeckDetailScreen(
                         IconButton(onClick = { onEditCard(null) }) {
                             Icon(Icons.Default.Add, contentDescription = stringResource(R.string.card_add))
                         }
-                        IconButton(onClick = {
-                            scope.launch {
-                                deck?.let {
-                                    if (!it.isBuiltIn) {
-                                        container.db.deckDao().delete(it)
-                                        onBack()
-                                    }
-                                }
-                            }
-                        }) {
+                        IconButton(onClick = { confirmDelete = true }) {
                             Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.deck_delete))
                         }
                     }
@@ -142,5 +136,31 @@ fun DeckDetailScreen(
                 }
             }
         }
+    }
+
+    if (confirmDelete) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text(stringResource(R.string.deck_delete_confirm_title)) },
+            text = { Text(stringResource(R.string.deck_delete_confirm_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmDelete = false
+                    scope.launch {
+                        deck?.let {
+                            if (!it.isBuiltIn) {
+                                container.db.deckDao().delete(it)
+                                onBack()
+                            }
+                        }
+                    }
+                }) { Text(stringResource(R.string.deck_delete)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDelete = false }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            },
+        )
     }
 }
