@@ -50,7 +50,7 @@ On first upload, Play Console walks you through App Signing (Google can generate
 
 ## 4. Build a release App Bundle or APK
 
-Requires JDK 17, the Android SDK (compile/target API 35), and `local.properties` with `sdk.dir` (see [local.properties.example](./local.properties.example)).
+Requires JDK 17, the Android SDK (compile/target API 36), and `local.properties` with `sdk.dir` (see [local.properties.example](./local.properties.example)).
 
 Preferred for Play Console:
 

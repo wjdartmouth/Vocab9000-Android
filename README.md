@@ -5,7 +5,7 @@ iOS 版 [Vocab9000](https://github.com/wjdartmouth/Vocab9000) と機能を揃え
 
 ## 要件
 
-- **Android Studio** Ladybug / Koala 以降（AGP 8.7+、JDK 17）
+- **Android Studio** Meerkat（2024.3.1 Patch 1）以降（AGP 8.13、JDK 17）
 - エミュレータまたは実機 **API 26+**（Android 8.0）
 - インターネットは英語定義の取得時のみ（任意）
 
@@ -25,14 +25,14 @@ iOS 版 [Vocab9000](https://github.com/wjdartmouth/Vocab9000) と機能を揃え
 ## Android Studio で開く
 
 1. Android Studio を起動 → **File → Open** → このリポジトリのルート（`Vocab9000-Android` / `settings.gradle.kts` があるフォルダ）を選択
-2. **Sync Project with Gradle Files** を実行（初回は Gradle 8.9 と依存関係のダウンロードに数分かかることがあります）
+2. **Sync Project with Gradle Files** を実行（初回は Gradle 8.13 と依存関係のダウンロードに数分かかることがあります）
 3. エミュレータまたは実機を選び **Run ▶**
 
-公式 Gradle Wrapper（Gradle 8.9）はリポジトリに同梱しています（`gradlew` / `gradlew.bat` / `gradle/wrapper/`）。Android Studio が `local.properties` の `sdk.dir` を自動生成します。
+公式 Gradle Wrapper（Gradle 8.13）はリポジトリに同梱しています（`gradlew` / `gradlew.bat` / `gradle/wrapper/`）。Android Studio が `local.properties` の `sdk.dir` を自動生成します。
 
 ## コマンドラインでビルド
 
-JDK 17 と Android SDK（compile/target API 35）を用意し、`local.properties` に SDK パスを書いてから:
+JDK 17 と Android SDK（compile/target API 36）を用意し、`local.properties` に SDK パスを書いてから:
 
 ```bash
 # 例: cp local.properties.example local.properties  して sdk.dir を編集
@@ -83,7 +83,7 @@ Vocab9000-Android/
 │   ├── ui/            # Compose screens (catalog/decks/study/stats/settings)
 │   └── widget/        # Glance DueStreak home-screen widget
 ├── app/src/main/assets/longman9000.json
-├── gradle/wrapper/    # Official Gradle 8.9 wrapper
+├── gradle/wrapper/    # Official Gradle 8.13 wrapper
 ├── play-assets/       # Play high-res icon + feature graphic
 ├── docs/              # GitHub Pages (privacy policy HTML)
 ├── PLAY_CONSOLE.md    # Data safety / rating / upload checklist
