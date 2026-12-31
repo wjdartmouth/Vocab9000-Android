@@ -8,6 +8,7 @@ data class StudyItem(
     val back: String,
     val ja: String? = null,
     val pos: String? = null,
+    val phonetic: String? = null,
     val catalogKey: String? = null,
     val isLearned: Boolean = false,
     val isNew: Boolean = true,

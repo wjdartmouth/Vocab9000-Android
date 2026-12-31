@@ -2,6 +2,7 @@ package com.jianwang.vocab9000.data.repository
 
 import android.content.Context
 import com.google.gson.JsonArray
+import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import com.jianwang.vocab9000.domain.CatalogEntry
 import kotlinx.coroutines.Dispatchers
@@ -18,6 +19,7 @@ class CatalogStore private constructor(private val appContext: Context) {
     val isLoaded: StateFlow<Boolean> = _isLoaded.asStateFlow()
 
     private var byLetter: Map<String, List<CatalogEntry>> = emptyMap()
+    private var byId: Map<String, CatalogEntry> = emptyMap()
 
     suspend fun loadIfNeeded() {
         if (_isLoaded.value) return
@@ -32,15 +34,20 @@ class CatalogStore private constructor(private val appContext: Context) {
                         val word = o.get("word")?.asString ?: continue
                         decoded += CatalogEntry(
                             word = word,
-                            pos = o.get("pos")?.takeIf { !it.isJsonNull }?.asString,
-                            sense = o.get("sense")?.takeIf { !it.isJsonNull }?.asString,
-                            ja = o.get("ja")?.takeIf { !it.isJsonNull }?.asString,
-                            zhHans = o.get("zhHans")?.takeIf { !it.isJsonNull }?.asString,
-                            zhHant = o.get("zhHant")?.takeIf { !it.isJsonNull }?.asString,
+                            pos = optionalString(o, "pos"),
+                            keyPos = optionalString(o, "keyPos"),
+                            sense = optionalString(o, "sense"),
+                            ja = optionalString(o, "ja"),
+                            zhHans = optionalString(o, "zhHans"),
+                            zhHant = optionalString(o, "zhHant"),
+                            phonetic = optionalString(o, "phonetic"),
+                            band = optionalString(o, "band"),
+                            freq = optionalStringList(o, "freq"),
                         )
                     }
                     _entries.value = decoded
                     byLetter = decoded.groupBy { it.letter }
+                    byId = decoded.associateBy { it.id }
                 }
             } catch (e: Exception) {
                 e.printStackTrace()
@@ -63,11 +70,12 @@ class CatalogStore private constructor(private val appContext: Context) {
     }
 
     fun entriesPosContains(token: String): List<CatalogEntry> {
-        val t = token.lowercase()
-        return _entries.value.filter { (it.pos ?: "").lowercase().contains(t) }
+        return _entries.value.filter { it.matchesPos(token) }
     }
 
-    fun entryForKey(key: String): CatalogEntry? = _entries.value.firstOrNull { it.id == key }
+    fun entryForKey(key: String): CatalogEntry? = byId[key] ?: _entries.value.firstOrNull { it.id == key }
+
+    fun knownIds(): Set<String> = byId.keys
 
     fun entriesLetterRange(start: Char, end: Char): List<CatalogEntry> {
         return _entries.value.filter { entry ->
@@ -82,5 +90,19 @@ class CatalogStore private constructor(private val appContext: Context) {
             INSTANCE ?: synchronized(this) {
                 INSTANCE ?: CatalogStore(context.applicationContext).also { INSTANCE = it }
             }
+
+        internal fun optionalString(o: JsonObject, key: String): String? {
+            val el = o.get(key) ?: return null
+            if (el.isJsonNull) return null
+            return el.asString
+        }
+
+        internal fun optionalStringList(o: JsonObject, key: String): List<String>? {
+            val el = o.get(key) ?: return null
+            if (el.isJsonNull || !el.isJsonArray) return null
+            return el.asJsonArray.mapNotNull { item ->
+                if (item.isJsonNull) null else item.asString.takeIf { it.isNotEmpty() }
+            }
+        }
     }
 }
