@@ -67,6 +67,8 @@ fun StudySessionScreen(
     var dueAtStart by remember { mutableIntStateOf(0) }
     var lastHint by remember { mutableStateOf<String?>(null) }
     var enExtra by remember { mutableStateOf<String?>(null) }
+    var defLoading by remember { mutableStateOf(false) }
+    var defFailed by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     fun reload() {
@@ -89,9 +91,12 @@ fun StudySessionScreen(
 
     LaunchedEffect(current?.id) {
         enExtra = null
+        defFailed = false
+        defLoading = false
         val word = current?.front ?: return@LaunchedEffect
-        val (text, _) = container.definitions.definition(word)
-        if (text.isNotBlank()) enExtra = text
+        container.definitions.cachedDefinition(word)?.first?.takeIf { it.isNotBlank() }?.let {
+            enExtra = it
+        }
     }
 
     Scaffold(
@@ -203,6 +208,37 @@ fun StudySessionScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     textAlign = TextAlign.Center,
                                 )
+                            } ?: run {
+                                Spacer(Modifier.height(12.dp))
+                                OutlinedButton(
+                                    onClick = {
+                                        scope.launch {
+                                            defLoading = true
+                                            defFailed = false
+                                            val (text, _) = container.definitions.definition(current.front)
+                                            defLoading = false
+                                            if (text.isNotBlank()) enExtra = text
+                                            else defFailed = true
+                                        }
+                                    },
+                                    enabled = !defLoading,
+                                ) {
+                                    Text(
+                                        stringResource(
+                                            if (defLoading) R.string.word_en_def_loading
+                                            else R.string.word_show_en_def
+                                        )
+                                    )
+                                }
+                                if (defFailed) {
+                                    Spacer(Modifier.height(8.dp))
+                                    Text(
+                                        stringResource(R.string.word_en_def_failed),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.error,
+                                        textAlign = TextAlign.Center,
+                                    )
+                                }
                             }
                         }
                     }

@@ -15,7 +15,12 @@ class DefinitionService(private val dao: DefinitionCacheDao) {
     suspend fun cached(word: String): DefinitionCacheEntity? =
         dao.get(word.lowercase())
 
-    /** Returns cached or freshly fetched definition. Caches into Room. */
+    /** Cached definition only. Does not touch the network. */
+    suspend fun cachedDefinition(forWord: String): Pair<String, String?>? = withContext(Dispatchers.IO) {
+        cached(forWord)?.let { it.definition to it.phonetic }
+    }
+
+    /** Returns cached or freshly fetched definition. Caches into Room. Call only after an explicit learner action. */
     suspend fun definition(forWord: String): Pair<String, String?> = withContext(Dispatchers.IO) {
         val key = forWord.lowercase()
         cached(key)?.let { return@withContext it.definition to it.phonetic }

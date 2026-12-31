@@ -23,11 +23,11 @@ Remainder: short editor-supplied learner glosses.
 - Not copied from Longman Dictionary or other commercial dictionaries.
 
 ## Pronunciation
-IPA strings bundled from ECDICT so study can show pronunciation offline. Free Dictionary API may still refresh phonetics when a definition is fetched.
+IPA strings bundled from ECDICT so study can show pronunciation offline. Free Dictionary API may still refresh phonetics when the learner taps to fetch a definition.
 
 ## Frequency bands
 - High / Medium / Low 3000 bands restored from the public Longman Communication 9000 list layout.
 - Spoken/written markers (`S1`–`W3`) attached for Communication 3000 lemmas from a public LC3000 extract.
 
 ## English definitions
-Free Dictionary API: https://dictionaryapi.dev/ (runtime fetch + on-device cache). Not Longman Dictionary content.
+Free Dictionary API: https://dictionaryapi.dev/ (fetched only after the learner taps Show English definition; then cached on device). Not Longman Dictionary content.
