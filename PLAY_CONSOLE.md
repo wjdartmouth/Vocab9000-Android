@@ -4,10 +4,12 @@ Draft answers and asset paths for a first Vocab9000 (`com.jianwang.vocab9000`) u
 
 **App version in the Gradle file today:** `versionCode` 1, `versionName` 1.0.0 (`app/build.gradle.kts`). Bump `versionCode` for every later upload.
 
+**Toolchain:** compileSdk / targetSdk 36, minSdk 26, AGP 8.13.2, Gradle 8.13.
+
 **Public privacy policy URL (paste this into Play Console):**  
 https://wjdartmouth.github.io/Vocab9000-Android/privacy.html
 
-GitHub Pages is already enabled on `main` / `/docs` with HTTPS. If the URL ever 404s, check GitHub → this repo → Settings → Pages. Source HTML lives in [`docs/`](./docs/).
+GitHub Pages is already enabled on `main` / `/docs` with HTTPS. If the URL ever 404s, check GitHub → this repo → Settings → Pages. Source HTML lives in [`docs/`](./docs/). After the tap-to-fetch privacy rewrite lands on `main`, confirm the live page shows the 31 December 2026 text before you paste the URL into Console.
 
 ## Assets to upload
 
@@ -25,8 +27,8 @@ GitHub Pages is already enabled on `main` / `/docs` with HTTPS. If the URL ever 
 Play accepts JPEG or 24-bit PNG, between 320 px and 3840 px on each side, 16:9 or 9:16 (or close). Suggested shots, in a clean language (English or Japanese) with no personal data on screen:
 
 1. Catalog (A–Z list)
-2. Word detail (gloss + TTS)
-3. Study session (front or flipped card, grade buttons)
+2. Word detail (gloss + bundled IPA + TTS; English definition only if you tapped to fetch it)
+3. Study session (front or flipped card with IPA, grade buttons)
 4. Stats
 5. Decks or Settings (optional fifth / sixth)
 
@@ -65,7 +67,7 @@ Suggested declaration:
 
 - **Data type:** App activity → Other user activity (or “In-app search history” if that is a closer current label — it is a single headword lookup, not a stored search history we collect).
 - **Collected / shared:** Shared with a third party (the Free Dictionary API). The developer does not operate a server that stores this request.
-- **Required or optional:** Optional. Core study works from bundled Japanese and Chinese glosses without this request.
+- **Required or optional:** Optional. Core study works from bundled Japanese and Chinese glosses and IPA without this request.
 - **Purpose:** App functionality.
 - **Sold / ads / sharing for ads:** No.
 - **Ephemeral processing:** The API response is cached on the device after a successful fetch; the developer does not retain it on a backend.
@@ -109,28 +111,31 @@ The form itself issues the rating (often Everyone / PEGI 3 for this kind of app)
 2. `./gradlew :app:bundleRelease` → `app/build/outputs/bundle/release/app-release.aab`
 3. In Play Console, create the app, accept Play App Signing (Google can generate the app signing key), and upload the AAB signed with your upload key.
 4. Paste listing copy, upload the icon, feature graphic, and screenshots, complete Data safety and content rating, and add the privacy policy URL.
-5. Smoke-test a release install on an API 26+ device or emulator before rolling out (even a closed testing track is enough for a first check).
+5. Smoke-test a release install on an API 26+ device or emulator, and on a current API 36 system image, before rolling out (even a closed testing track is enough for a first check).
 
 ## Device smoke-test checklist
 
-Still required before a production rollout. On API 26+ (ideally also a current system image):
+Still required before a production rollout. Test on API 26+ and on a current API 36 system image:
 
-- [ ] First launch seeds built-in decks and the starter 50-word sample
-- [ ] Catalog browse, search, word detail, mark mastered (survives leaving the word)
+- [ ] First launch seeds built-in decks and the starter 50-word sample. Built-in Longman titles stay in English; the starter title follows the UI language.
+- [ ] Catalog browse, search, POS chips, word detail, bundled IPA, mark mastered (survives leaving the word)
+- [ ] Existing progress still maps after the cleaned catalog import (same catalog keys; remapped only if an old key is missing)
 - [ ] TTS playback
-- [ ] Study / SM-2 grade buttons and interval hints
+- [ ] Study / SM-2 grade buttons and interval hints. Grade buttons stay disabled while a grade is writing. Due counts on the Study hub and Deck list drop after a session.
 - [ ] Stats (mastered, due, streak)
-- [ ] Settings: UI language switch applies immediately; reminder toggle; exact-alarm row on API 31+
+- [ ] Settings: UI language switch applies immediately, including the starter deck title; reminder toggle; exact-alarm row on API 31+
 - [ ] Daily reminder notification opens `vocab9000://study`
 - [ ] Cold start from `vocab9000://study`
 - [ ] Home-screen widget “Vocab9000 Study”: shows due / streak / learned, tap opens the study tab. Add it by long-pressing the home screen (or opening the widget picker) and choosing Vocab9000.
-- [ ] Optional English definition fetch (online) and cached reopen (offline)
-- [ ] Signed release AAB/APK installs and launches after R8 minify
+- [ ] Opening a word or flipping a study card does **not** fetch an English definition. Tap **Show English definition** while online, then reopen the same word offline and confirm the cached definition still appears.
+- [ ] Deleting a custom deck asks for confirmation first
+- [ ] Signed release AAB/APK installs and launches after R8 minify on API 36. The packaged `targetSdkVersion` is 36.
 
 ## Still only the developer can do
 
 - Generate and back up the production upload keystore
 - Create the Play Console app, complete the forms, and upload the AAB
 - Capture real screenshots
-- Confirm the privacy URL loads over HTTPS (GitHub Pages, after it is enabled)
+- Confirm the privacy URL loads over HTTPS and shows the 31 December 2026 tap-to-fetch text
 - Add the Play contact email in Console
+- Run the device / emulator smoke test above

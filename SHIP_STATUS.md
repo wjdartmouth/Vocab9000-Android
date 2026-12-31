@@ -1,43 +1,41 @@
 # Vocab9000 Android — ship status
 
-**Date:** 2026-11-19 Asia/Hong_Kong  
-**Target:** Play Store shippable by 2026-11-30 Asia/Hong_Kong  
-**Days left:** 11
+**Date:** 2026-12-31 Asia/Hong_Kong  
+**Target:** Play Store 1.0  
+**In-repo 1.0 blockers:** packages 1–5 are implemented on the stacked release branches. Package 6 (device smoke test, screenshots, upload keystore, Play Console) is still developer-side.
 
-## In-repo ship criteria (met)
+## What 1.0 now includes
 
-The repository now meets the in-repo bar for a Play submission:
+- Play toolchain: AGP 8.13.2, Gradle 8.13, compileSdk / targetSdk 36, CI, 16 KB native-lib check
+- Cleaned iOS catalog import: POS, bundled IPA, band, frequency markers; catalog IDs stay on `keyPos` so existing progress keys survive
+- English definitions fetch only after **Show English definition**; cached definitions reopen offline
+- Room schema exported at `app/schemas/`; destructive migration removed; a no-op `Migration(1, 2)` is ready for the next version bump
+- Study hub and Deck list due counts reload after progress changes
+- Starter deck title follows the UI language; built-in Longman deck titles stay in English
+- Custom-deck delete asks for confirmation; grade buttons stay disabled while a grade is writing
+- Catalog load retries after a failed assets read
+- Privacy policy, listing copy, and Data safety notes describe tap-to-fetch
 
-- Release AAB / APK path is documented in [SIGNING.md](./SIGNING.md) and [README.md](./README.md)
-- Store listing drafts are in [STORE_LISTING.md](./STORE_LISTING.md), Console fill-in notes in [PLAY_CONSOLE.md](./PLAY_CONSOLE.md), graphics in `play-assets/`
-- Critical catalog / SRS / settings / reminder / deep-link issues found in earlier runs are fixed
-- README run path is verified on this box (see today, below)
-- Hosted privacy policy: https://wjdartmouth.github.io/Vocab9000-Android/privacy.html
+iOS extras stay in 1.1: undo, heatmap, onboarding, translation search, frequency decks, progress reset, cloud sync.
 
-## Verified this run (2026-11-19)
+## Verified this run (2026-12-31)
 
-Re-checked after the 2026-11-16 Glance widget landed (that change had not yet been through a minify/release package):
-
-- `./gradlew :app:testDebugUnitTest` — 18 tests, 0 failures
+- `./gradlew :app:testDebugUnitTest` — 24 tests, 0 failures
 - `./gradlew :app:assembleDebug` — BUILD SUCCESSFUL
 - `./gradlew :app:bundleRelease` — BUILD SUCCESSFUL  
-  `app/build/outputs/bundle/release/app-release.aab` (~4.9 MB)
+  `app/build/outputs/bundle/release/app-release.aab` (~5.1 MB)
 - `./gradlew :app:assembleRelease` — BUILD SUCCESSFUL  
-  `app/build/outputs/apk/release/app-release.apk` (~2.5 MB)
+  `app/build/outputs/apk/release/app-release-unsigned.apk` (~2.7 MB)
+- Packaged `targetSdkVersion` 36, `minSdkVersion` 26
+- 16 KB native library alignment check passed for the AAB and unsigned release APK
 
-The release artifacts on this box were signed with a **throwaway** keystore under `/home/box/.vocab9000-keystore/`. Do **not** upload those binaries to Play. Generate and back up a production upload key on a machine you control (see [SIGNING.md](./SIGNING.md)).
+No production keystore is present on this box, so the release APK is unsigned. Do **not** upload these binaries to Play. Generate and back up a production upload key on a machine you control (see [SIGNING.md](./SIGNING.md)).
 
-Harmless AGP note still appears: command-line SDK XML v4 vs AGP 8.7.3 understanding v3. The strip-debug-symbols step also leaves `libandroidx.graphics.path.so` and `libdatastore_shared_counter.so` unstripped; packaging still succeeds.
-
-## Previously landed
-
-- Glance home-screen widget (`DueStreakWidget`): due-today, streak, learned count; tap opens `vocab9000://study`
-- Play listing graphics, Console drafts, GitHub Pages privacy policy
-- Release signing setup, R8 minify, reminder / deep-link hardening, zh-rCN / zh-rTW strings, SRS unit tests
+This box has no emulator / KVM, so runtime confirmation still has to happen on a developer machine or physical device.
 
 ## How to build a signed release
 
-JDK 17, Android SDK, `local.properties` (`sdk.dir`), plus `keystore.properties` pointing at **your** upload keystore (see [SIGNING.md](./SIGNING.md)):
+JDK 17, Android SDK (API 36), `local.properties` (`sdk.dir`), plus `keystore.properties` pointing at **your** upload keystore (see [SIGNING.md](./SIGNING.md)):
 
 ```bash
 ./gradlew :app:bundleRelease    # Play: app/build/outputs/bundle/release/app-release.aab
@@ -47,12 +45,9 @@ JDK 17, Android SDK, `local.properties` (`sdk.dir`), plus `keystore.properties` 
 
 ## Remaining work (developer-side only)
 
-In-repo product work for this milestone is complete. What is left cannot be finished from this development box:
-
 1. **Real Play upload keystore** — generate and back up a production upload key (not a box throwaway), keep it off git, and point `keystore.properties` at it before a Play upload. See [SIGNING.md](./SIGNING.md).
 2. **Play Console listing** — create the app, paste copy from `STORE_LISTING.md`, upload `play-assets/` graphics, capture **real phone screenshots** on a device or emulator (do not invent UI images), complete content rating and Data safety using [PLAY_CONSOLE.md](./PLAY_CONSOLE.md), add a contact email in Console, and upload a signed AAB.
-3. **Device / emulator smoke test** — catalog seed, study / SRS, TTS, reminder, UI language switch, exact-alarm Settings row, `vocab9000://study` deep link, home-screen widget add / tap / data refresh, optional definition fetch, and a signed release install on a real API 26+ device or emulator. Checklist is in PLAY_CONSOLE.md.
+3. **Device / emulator smoke test** — follow the checklist in PLAY_CONSOLE.md, including tap-to-fetch definitions, bundled IPA, remapped catalog progress, due-count refresh, and an API 36 install.
+4. **Privacy URL** — after the privacy rewrite is on `main`, confirm https://wjdartmouth.github.io/Vocab9000-Android/privacy.html shows the 31 December 2026 text.
 
-This box cannot run an emulator usefully (no KVM access for user `box`, no system images installed), so runtime confirmation has to happen on a developer machine or physical device.
-
-**ETA:** 11 days remain until 2026-11-30. The weekday ship routine stops after this note: further work is the Play Console / key / device steps above, which need the developer account and a real device or emulator.
+Hosted privacy policy: https://wjdartmouth.github.io/Vocab9000-Android/privacy.html
