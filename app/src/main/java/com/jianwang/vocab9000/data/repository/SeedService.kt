@@ -6,6 +6,7 @@ import com.jianwang.vocab9000.data.entity.DeckEntity
 import com.jianwang.vocab9000.data.entity.FlashCardEntity
 import com.jianwang.vocab9000.data.entity.ProgressEntity
 import com.jianwang.vocab9000.domain.CatalogEntry
+import com.jianwang.vocab9000.domain.CatalogKeyRemap
 import com.jianwang.vocab9000.domain.SRSGrade
 import com.jianwang.vocab9000.domain.SRSService
 import com.jianwang.vocab9000.domain.SRSState
@@ -28,6 +29,7 @@ class SeedService(
     suspend fun seedIfNeeded() {
         if (prefs.getBoolean(SEEDED_KEY, false)) {
             migrateSRSIfNeeded()
+            migrateCatalogIfNeeded()
             return
         }
         catalog.loadIfNeeded()
@@ -82,7 +84,77 @@ class SeedService(
         prefs.edit()
             .putBoolean(SEEDED_KEY, true)
             .putBoolean(SRS_MIGRATED_KEY, true)
+            .putBoolean(CATALOG_MIGRATED_KEY, true)
             .apply()
+    }
+
+    suspend fun migrateCatalogIfNeeded() {
+        if (prefs.getBoolean(CATALOG_MIGRATED_KEY, false)) return
+        catalog.loadIfNeeded()
+        val known = catalog.knownIds()
+        if (known.isEmpty()) return
+
+        val remap = loadCatalogKeyRemap()
+        for (row in db.progressDao().getAll()) {
+            val next = CatalogKeyRemap.resolve(row.catalogKey, known, remap)
+            if (next == row.catalogKey) continue
+            val clash = db.progressDao().getByKey(next)
+            if (clash == null || row.updatedAt >= clash.updatedAt) {
+                db.progressDao().upsert(row.copy(catalogKey = next))
+            }
+            db.progressDao().deleteByKey(row.catalogKey)
+        }
+        for (card in db.flashCardDao().getAll()) {
+            val key = card.catalogKey ?: continue
+            val next = CatalogKeyRemap.resolve(key, known, remap)
+            if (next == key) continue
+            val entry = catalog.entryForKey(next)
+            db.flashCardDao().update(
+                card.copy(
+                    catalogKey = next,
+                    pos = entry?.pos ?: card.pos,
+                )
+            )
+        }
+
+        refreshStarterBacks()
+        prefs.edit().putBoolean(CATALOG_MIGRATED_KEY, true).apply()
+        onStudyDataChanged()
+    }
+
+    private suspend fun refreshStarterBacks() {
+        val starter = db.deckDao().getAll().firstOrNull {
+            it.title == "__seed.starter50__" || it.title == "はじめての50語"
+        } ?: return
+        val locale = Locale.getDefault()
+        for (card in db.flashCardDao().getForDeck(starter.id)) {
+            val key = card.catalogKey ?: continue
+            val entry = catalog.entryForKey(key) ?: continue
+            if (card.front != entry.word) continue
+            db.flashCardDao().update(
+                card.copy(
+                    back = entry.primaryBack(locale),
+                    pos = entry.pos,
+                )
+            )
+        }
+    }
+
+    private fun loadCatalogKeyRemap(): Map<String, String> {
+        return try {
+            context.assets.open(REMAP_ASSET).use { stream ->
+                val obj = com.google.gson.JsonParser.parseString(
+                    stream.bufferedReader().readText()
+                ).asJsonObject
+                buildMap {
+                    for ((key, value) in obj.entrySet()) {
+                        if (!value.isJsonNull) put(key, value.asString)
+                    }
+                }
+            }
+        } catch (_: Exception) {
+            emptyMap()
+        }
     }
 
     suspend fun migrateSRSIfNeeded() {
@@ -248,6 +320,7 @@ class SeedService(
                     back = entry.primaryBack(locale),
                     ja = entry.ja,
                     pos = entry.pos,
+                    phonetic = entry.phonetic,
                     catalogKey = entry.id,
                     isLearned = state.isLearned,
                     isNew = isNew,
@@ -261,6 +334,7 @@ class SeedService(
             }
         }
         return db.flashCardDao().getForDeck(deck.id).map { card ->
+            val catalogEntry = card.catalogKey?.let { catalog.entryForKey(it) }
             var state = SRSState(
                 easeFactor = if (card.easeFactor == 0.0) 2.5 else card.easeFactor,
                 intervalDays = card.intervalDays,
@@ -279,7 +353,8 @@ class SeedService(
                 front = card.front,
                 back = card.back,
                 ja = null,
-                pos = card.pos,
+                pos = card.pos ?: catalogEntry?.pos,
+                phonetic = catalogEntry?.phonetic,
                 catalogKey = card.catalogKey,
                 isLearned = state.isLearned,
                 isNew = isNew,
@@ -375,5 +450,7 @@ class SeedService(
         private const val PREFS = "vocab9000"
         private const val SEEDED_KEY = "vocab9000.seeded.v1"
         private const val SRS_MIGRATED_KEY = "vocab9000.srs.migrated.v1"
+        private const val CATALOG_MIGRATED_KEY = "vocab9000.catalog.migrated.ios.v1"
+        private const val REMAP_ASSET = "catalog_key_remap.json"
     }
 }

@@ -186,6 +186,15 @@ fun StudySessionScreen(
                                 style = MaterialTheme.typography.headlineMedium,
                                 textAlign = TextAlign.Center,
                             )
+                            current.phonetic?.takeIf { it.isNotBlank() }?.let { ipa ->
+                                Spacer(Modifier.height(8.dp))
+                                Text(
+                                    ipa,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = TextAlign.Center,
+                                )
+                            }
                             enExtra?.let {
                                 Spacer(Modifier.height(12.dp))
                                 Text(

@@ -19,6 +19,9 @@ interface ProgressDao {
     @Query("SELECT * FROM progress WHERE catalogKey = :key LIMIT 1")
     suspend fun getByKey(key: String): ProgressEntity?
 
+    @Query("DELETE FROM progress WHERE catalogKey = :key")
+    suspend fun deleteByKey(key: String)
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(row: ProgressEntity)
 

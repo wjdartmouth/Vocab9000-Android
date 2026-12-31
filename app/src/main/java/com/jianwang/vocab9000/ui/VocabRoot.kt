@@ -68,6 +68,7 @@ fun VocabRoot(
         container.catalog.loadIfNeeded()
         container.seed.seedIfNeeded()
         container.seed.migrateSRSIfNeeded()
+        container.seed.migrateCatalogIfNeeded()
     }
 
     LaunchedEffect(openStudyTab) {

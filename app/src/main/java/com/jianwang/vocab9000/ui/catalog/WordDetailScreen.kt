@@ -63,9 +63,10 @@ fun WordDetailScreen(
         val row = container.db.progressDao().getByKey(catalogKey)
         learned = row?.isLearned == true
         if (entry != null) {
+            phonetic = entry.phonetic
             val (text, ph) = container.definitions.definition(entry.word)
             defText = text
-            phonetic = ph
+            if (!ph.isNullOrBlank()) phonetic = ph
         }
         myDecks = container.db.deckDao().getAll().filter { !it.isBuiltIn }
     }

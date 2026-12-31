@@ -6,13 +6,22 @@ import java.util.Locale
 data class CatalogEntry(
     val word: String,
     val pos: String? = null,
+    /** Original POS used in catalog IDs. Empty string means the v1 row had no POS. */
+    val keyPos: String? = null,
     val sense: String? = null,
     val ja: String? = null,
     val zhHans: String? = null,
     val zhHant: String? = null,
+    val phonetic: String? = null,
+    val band: String? = null,
+    val freq: List<String>? = null,
 ) {
+    /**
+     * Stable ID matching iOS: uses [keyPos] so restored display POS does not
+     * rewrite existing Progress / FlashCard catalogKey values.
+     */
     val id: String
-        get() = "${word.lowercase()}|${sense.orEmpty()}|${pos.orEmpty()}"
+        get() = CatalogKeyRemap.catalogId(word, sense, keyPos, pos)
 
     val displayPos: String
         get() = if (pos.isNullOrEmpty()) "—" else pos
@@ -22,6 +31,11 @@ data class CatalogEntry(
             val first = word.firstOrNull()?.uppercaseChar()
             return if (first != null && first.isLetter()) first.toString() else "#"
         }
+
+    fun matchesPos(token: String): Boolean {
+        if (token.isEmpty()) return true
+        return (pos ?: "").lowercase().contains(token.lowercase())
+    }
 
     fun primaryBack(locale: Locale = Locale.getDefault()): String {
         val id = locale.toString().lowercase()

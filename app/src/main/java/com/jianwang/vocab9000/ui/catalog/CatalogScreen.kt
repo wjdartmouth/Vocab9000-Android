@@ -37,7 +37,17 @@ import com.jianwang.vocab9000.AppContainer
 import com.jianwang.vocab9000.R
 import com.jianwang.vocab9000.domain.CatalogEntry
 
-private val POS_FILTERS = listOf("", "noun", "verb", "adj", "adv", "prep", "pron", "conj", "interj")
+private val POS_FILTERS = listOf(
+    "",
+    "noun",
+    "verb",
+    "adjective",
+    "adverb",
+    "preposition",
+    "pronoun",
+    "conjunction",
+    "interjection",
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -54,7 +64,7 @@ fun CatalogScreen(
     val filtered = remember(all, query, letter, pos) {
         var list: List<CatalogEntry> = all
         if (letter != null) list = list.filter { it.letter == letter }
-        if (pos.isNotEmpty()) list = list.filter { (it.pos ?: "").lowercase().contains(pos) }
+        if (pos.isNotEmpty()) list = list.filter { it.matchesPos(pos) }
         if (query.isNotBlank()) {
             val q = query.trim().lowercase()
             list = list.filter { it.word.lowercase().contains(q) }

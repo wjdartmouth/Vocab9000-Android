@@ -15,7 +15,8 @@ iOS 版 [Vocab9000](https://github.com/wjdartmouth/Vocab9000) と機能を揃え
 |------|------|
 | 単語リスト（約 9000 語） | [MuhammadYaseenKhan/Longman-Communication](https://github.com/MuhammadYaseenKhan/Longman-Communication) |
 | 日本語訳 | [EJDict-hand](https://github.com/kujirahand/EJDict)（CC0）＋編集部短訳 |
-| 中文释义 | CC-CEDICT 等（詳細は [ATTRIBUTION.md](./ATTRIBUTION.md)） |
+| 中文释义 | [ECDICT](https://github.com/skywind3000/ECDICT)（MIT）＋ OpenCC（詳細は [ATTRIBUTION.md](./ATTRIBUTION.md)） |
+| 発音記号 | ECDICT の IPA をバンドル（オフライン表示） |
 | 英語定義 | [Free Dictionary API](https://dictionaryapi.dev/)（取得後 Room にキャッシュ） |
 
 **Pearson / Longman Dictionary の定義文は収録・スクレイピングしていません。**
