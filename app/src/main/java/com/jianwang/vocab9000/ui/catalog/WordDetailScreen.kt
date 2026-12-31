@@ -54,6 +54,8 @@ fun WordDetailScreen(
     var learned by remember { mutableStateOf(false) }
     var defText by remember { mutableStateOf("") }
     var phonetic by remember { mutableStateOf<String?>(null) }
+    var defLoading by remember { mutableStateOf(false) }
+    var defFailed by remember { mutableStateOf(false) }
     var showDeckPicker by remember { mutableStateOf(false) }
     var myDecks by remember { mutableStateOf(emptyList<com.jianwang.vocab9000.data.entity.DeckEntity>()) }
     val scope = rememberCoroutineScope()
@@ -62,11 +64,15 @@ fun WordDetailScreen(
         container.catalog.loadIfNeeded()
         val row = container.db.progressDao().getByKey(catalogKey)
         learned = row?.isLearned == true
+        defText = ""
+        defFailed = false
+        defLoading = false
         if (entry != null) {
             phonetic = entry.phonetic
-            val (text, ph) = container.definitions.definition(entry.word)
-            defText = text
-            if (!ph.isNullOrBlank()) phonetic = ph
+            container.definitions.cachedDefinition(entry.word)?.let { (text, ph) ->
+                defText = text
+                if (!ph.isNullOrBlank() && phonetic.isNullOrBlank()) phonetic = ph
+            }
         }
         myDecks = container.db.deckDao().getAll().filter { !it.isBuiltIn }
     }
@@ -105,6 +111,38 @@ fun WordDetailScreen(
             if (defText.isNotBlank()) {
                 Text(stringResource(R.string.word_en_def), style = MaterialTheme.typography.labelLarge)
                 Text(defText, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else {
+                OutlinedButton(
+                    onClick = {
+                        scope.launch {
+                            defLoading = true
+                            defFailed = false
+                            val (text, ph) = container.definitions.definition(entry.word)
+                            defLoading = false
+                            if (text.isNotBlank()) {
+                                defText = text
+                                if (!ph.isNullOrBlank() && phonetic.isNullOrBlank()) phonetic = ph
+                            } else {
+                                defFailed = true
+                            }
+                        }
+                    },
+                    enabled = !defLoading,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(
+                        stringResource(
+                            if (defLoading) R.string.word_en_def_loading else R.string.word_show_en_def
+                        )
+                    )
+                }
+                if (defFailed) {
+                    Text(
+                        stringResource(R.string.word_en_def_failed),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
             }
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {

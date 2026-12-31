@@ -12,6 +12,9 @@
     <string name="catalog_count">%1$d 語</string>
     <string name="word_not_found">単語が見つかりません</string>
     <string name="word_en_def">英語の定義</string>
+    <string name="word_show_en_def">英語の定義を表示</string>
+    <string name="word_en_def_loading">定義を取得中…</string>
+    <string name="word_en_def_failed">英語の定義を取得できませんでした</string>
     <string name="word_mastered">覚えた</string>
     <string name="word_mark_mastered">覚えたにする</string>
     <string name="word_add_to_deck">マイデッキに追加</string>

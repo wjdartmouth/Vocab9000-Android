@@ -59,7 +59,7 @@ Vocab9000 has no developer backend, no account, no ads, and no analytics SDK. Tw
 
 ### Optional English-definition lookup (user-initiated)
 
-When the user opens an English definition, the app may send **only that English headword** to the Free Dictionary API (`https://api.dictionaryapi.dev`) over HTTPS and cache the response on device. No account, name, or device identifier is sent with the request.
+When the user taps **Show English definition** on a word detail screen or a flipped study card, the app may send **only that English headword** to the Free Dictionary API (`https://api.dictionaryapi.dev`) over HTTPS and cache the response on device. Opening a word or flipping a card does not send the request. No account, name, or device identifier is sent with the request.
 
 Suggested declaration:
 

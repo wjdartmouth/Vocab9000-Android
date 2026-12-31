@@ -12,6 +12,9 @@
     <string name="catalog_count">%1$d words</string>
     <string name="word_not_found">Word not found</string>
     <string name="word_en_def">English definition</string>
+    <string name="word_show_en_def">Show English definition</string>
+    <string name="word_en_def_loading">Loading definition…</string>
+    <string name="word_en_def_failed">Could not load the English definition</string>
     <string name="word_mastered">Mastered</string>
     <string name="word_mark_mastered">Mark mastered</string>
     <string name="word_add_to_deck">Add to my deck</string>

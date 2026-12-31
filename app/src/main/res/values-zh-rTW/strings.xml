@@ -12,6 +12,9 @@
     <string name="catalog_count">%1$d 詞</string>
     <string name="word_not_found">找不到該單字</string>
     <string name="word_en_def">英語釋義</string>
+    <string name="word_show_en_def">顯示英語釋義</string>
+    <string name="word_en_def_loading">正在取得釋義…</string>
+    <string name="word_en_def_failed">無法取得英語釋義</string>
     <string name="word_mastered">已掌握</string>
     <string name="word_mark_mastered">標記已掌握</string>
     <string name="word_add_to_deck">加入我的卡組</string>

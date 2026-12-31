@@ -23,7 +23,7 @@
   <main>
     <article class="card">
       <h1>Privacy Policy — Vocab9000 (Android)</h1>
-      <p class="meta"><strong>Last updated:</strong> 13 November 2026<br>
+      <p class="meta"><strong>Last updated:</strong> 31 December 2026<br>
       <strong>App:</strong> Vocab9000 (<code>com.jianwang.vocab9000</code>)<br>
       <strong>Developer:</strong> Jian Wang<br>
       <strong>Contact:</strong> <a href="https://github.com/wjdartmouth/Vocab9000-Android/issues">GitHub Issues</a></p>
@@ -58,7 +58,7 @@
       <p>This data remains on your device unless you back up or transfer the device with your own system tools (e.g. Google Backup), which is controlled by Google and your account settings—not by Vocab9000 servers (we do not operate an app backend for user data).</p>
 
       <h3>Optional network: Free Dictionary API</h3>
-      <p>If you view English definitions (e.g. on a word detail or study screen), the app may request definitions from the <strong>Free Dictionary API</strong> (<a href="https://api.dictionaryapi.dev">https://api.dictionaryapi.dev</a>) for the English headword.</p>
+      <p>English definitions are fetched only after you tap <strong>Show English definition</strong> on a word detail screen or on a flipped study card. The app then requests that English headword from the <strong>Free Dictionary API</strong> (<a href="https://api.dictionaryapi.dev">https://api.dictionaryapi.dev</a>). Opening a word or flipping a card does not send a network request. If a definition is already cached on the device, it is shown without a new request.</p>
       <ul>
         <li>Only the word needed for lookup is sent to that service.</li>
         <li>Successful responses may be <strong>cached on device</strong> so later opens work offline.</li>
@@ -78,7 +78,7 @@
 
       <h3>Your choices</h3>
       <ul>
-        <li>Disable network: avoid opening English-definition fetches; core study with bundled glosses still works.</li>
+        <li>Disable network: do not tap Show English definition; core study with bundled glosses and IPA still works.</li>
         <li>Disable notifications: Settings in-app or Android Settings → Apps → Vocab9000.</li>
         <li>Delete local study data: clear app storage or uninstall the app.</li>
       </ul>
@@ -95,7 +95,7 @@
       <p>Vocab9000（Android）は <strong>アカウント不要・広告なし・トラッキングなし</strong> の単語帳アプリです。</p>
       <ul>
         <li><strong>端末内:</strong> 学習進捗・デッキ・間隔反復データなどは <strong>Room</strong> 等で端末に保存します。当社のユーザーデータ用サーバーはありません。</li>
-        <li><strong>任意の通信:</strong> 英語の定義表示時のみ <strong>Free Dictionary API</strong> に英単語を問い合わせ、成功時は端末にキャッシュします。失敗・オフラインでもバンドル訳で学習できます。</li>
+        <li><strong>任意の通信:</strong> 「英語の定義を表示」をタップしたときだけ <strong>Free Dictionary API</strong> に英単語を問い合わせ、成功時は端末にキャッシュします。単語を開いただけでは通信しません。失敗・オフラインでもバンドル訳と発音記号で学習できます。</li>
         <li><strong>通知:</strong> 設定でオンにした場合のみ <strong>ローカル通知</strong>（サーバー配信ではありません）。</li>
         <li><strong>連絡先:</strong> <a href="https://github.com/wjdartmouth/Vocab9000-Android/issues">https://github.com/wjdartmouth/Vocab9000-Android/issues</a></li>
       </ul>
@@ -106,7 +106,7 @@
       <p>Vocab9000（Android）是一款<strong>无需账号、无广告、无追踪</strong>的单词学习应用。</p>
       <ul>
         <li><strong>仅保存在设备上：</strong>学习进度、卡组、间隔重复数据等通过 <strong>Room</strong> 等存储在您的设备上。我们没有用于保存用户数据的服务器。</li>
-        <li><strong>可选网络：</strong>仅在查看英语释义时，向 <strong>Free Dictionary API</strong> 发送该英语词，成功后会缓存到本机。请求失败或离线时，仍可使用捆绑的日语/中文释义学习。</li>
+        <li><strong>可选网络：</strong>仅在点按“显示英语释义”后，向 <strong>Free Dictionary API</strong> 发送该英语词，成功后会缓存到本机。只打开单词不会发起请求。请求失败或离线时，仍可使用捆绑的日语/中文释义和音标学习。</li>
         <li><strong>通知：</strong>仅在设置中开启时使用<strong>本地通知</strong>（不是服务器推送）。</li>
         <li><strong>联系方式：</strong><a href="https://github.com/wjdartmouth/Vocab9000-Android/issues">https://github.com/wjdartmouth/Vocab9000-Android/issues</a></li>
       </ul>
@@ -117,7 +117,7 @@
       <p>Vocab9000（Android）是一款<strong>無需帳號、無廣告、無追蹤</strong>的單字學習應用。</p>
       <ul>
         <li><strong>僅保存在裝置上：</strong>學習進度、卡組、間隔重複資料等透過 <strong>Room</strong> 等儲存在您的裝置上。我們沒有用於保存使用者資料的伺服器。</li>
-        <li><strong>可選網路：</strong>僅在查看英語釋義時，向 <strong>Free Dictionary API</strong> 傳送該英語詞，成功後會快取到本機。請求失敗或離線時，仍可使用綁定的日語/中文釋義學習。</li>
+        <li><strong>可選網路：</strong>僅在點按「顯示英語釋義」後，向 <strong>Free Dictionary API</strong> 傳送該英語詞，成功後會快取到本機。只開啟單字不會發出請求。請求失敗或離線時，仍可使用綁定的日語/中文釋義和音標學習。</li>
         <li><strong>通知：</strong>僅在設定中開啟時使用<strong>本地通知</strong>（不是伺服器推播）。</li>
         <li><strong>聯絡方式：</strong><a href="https://github.com/wjdartmouth/Vocab9000-Android/issues">https://github.com/wjdartmouth/Vocab9000-Android/issues</a></li>
       </ul>

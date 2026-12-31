@@ -7,7 +7,7 @@ iOS 版 [Vocab9000](https://github.com/wjdartmouth/Vocab9000) と機能を揃え
 
 - **Android Studio** Meerkat（2024.3.1 Patch 1）以降（AGP 8.13、JDK 17）
 - エミュレータまたは実機 **API 26+**（Android 8.0）
-- インターネットは英語定義の取得時のみ（任意）
+- インターネットは「英語の定義を表示」をタップしたときのみ（任意。単語を開いただけでは通信しない）
 
 ## データの出典
 
@@ -17,7 +17,7 @@ iOS 版 [Vocab9000](https://github.com/wjdartmouth/Vocab9000) と機能を揃え
 | 日本語訳 | [EJDict-hand](https://github.com/kujirahand/EJDict)（CC0）＋編集部短訳 |
 | 中文释义 | [ECDICT](https://github.com/skywind3000/ECDICT)（MIT）＋ OpenCC（詳細は [ATTRIBUTION.md](./ATTRIBUTION.md)） |
 | 発音記号 | ECDICT の IPA をバンドル（オフライン表示） |
-| 英語定義 | [Free Dictionary API](https://dictionaryapi.dev/)（取得後 Room にキャッシュ） |
+| 英語定義 | [Free Dictionary API](https://dictionaryapi.dev/)（タップ取得後 Room にキャッシュ） |
 
 **Pearson / Longman Dictionary の定義文は収録・スクレイピングしていません。**
 
