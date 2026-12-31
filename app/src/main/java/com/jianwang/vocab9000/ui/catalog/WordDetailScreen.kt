@@ -40,7 +40,7 @@ import androidx.compose.ui.unit.dp
 import com.jianwang.vocab9000.AppContainer
 import com.jianwang.vocab9000.R
 import com.jianwang.vocab9000.data.entity.FlashCardEntity
-import com.jianwang.vocab9000.data.repository.StatsService
+import com.jianwang.vocab9000.ui.localizedDeckTitle
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -193,7 +193,7 @@ fun WordDetailScreen(
                                     showDeckPicker = false
                                 }
                             }) {
-                                Text(StatsService.localizedDeckTitle(deck.title))
+                                Text(localizedDeckTitle(deck.title))
                             }
                         }
                     }

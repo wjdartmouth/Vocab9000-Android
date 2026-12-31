@@ -27,7 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.jianwang.vocab9000.AppContainer
 import com.jianwang.vocab9000.R
-import com.jianwang.vocab9000.data.repository.StatsService
+import com.jianwang.vocab9000.ui.localizedDeckTitle
 import com.jianwang.vocab9000.ui.theme.AgainOrange
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -37,9 +37,11 @@ fun StudyHubScreen(
     onStart: (String) -> Unit,
 ) {
     val decks by container.db.deckDao().observeAll().collectAsState(initial = emptyList())
+    val progress by container.db.progressDao().observeAll().collectAsState(initial = emptyList())
+    val cards by container.db.flashCardDao().observeAll().collectAsState(initial = emptyList())
     var dueMap by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
 
-    LaunchedEffect(decks) {
+    LaunchedEffect(decks, progress, cards) {
         container.catalog.loadIfNeeded()
         val map = mutableMapOf<String, Int>()
         for (d in decks) {
@@ -74,7 +76,7 @@ fun StudyHubScreen(
                 ) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
-                            StatsService.localizedDeckTitle(deck.title),
+                            localizedDeckTitle(deck.title),
                             style = MaterialTheme.typography.titleMedium,
                         )
                         Text(

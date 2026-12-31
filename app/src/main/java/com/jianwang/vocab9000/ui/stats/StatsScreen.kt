@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.jianwang.vocab9000.AppContainer
 import com.jianwang.vocab9000.R
 import com.jianwang.vocab9000.data.repository.StudyStatsSnapshot
+import com.jianwang.vocab9000.ui.localizedDeckTitle
 import com.jianwang.vocab9000.ui.theme.BrandIndigo
 import java.text.DateFormat
 import java.util.Date
@@ -96,7 +97,7 @@ fun StatsScreen(
             s.byDeck.take(12).forEach { deck ->
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(deck.title, style = MaterialTheme.typography.bodyMedium)
+                        Text(localizedDeckTitle(deck.title), style = MaterialTheme.typography.bodyMedium)
                         Text(
                             stringResource(R.string.stats_learned_of, deck.learned, deck.total),
                             style = MaterialTheme.typography.labelSmall,

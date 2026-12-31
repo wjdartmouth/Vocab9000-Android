@@ -21,6 +21,9 @@ interface FlashCardDao {
     suspend fun getById(id: String): FlashCardEntity?
 
     @Query("SELECT * FROM flash_cards")
+    fun observeAll(): Flow<List<FlashCardEntity>>
+
+    @Query("SELECT * FROM flash_cards")
     suspend fun getAll(): List<FlashCardEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)

@@ -10,6 +10,9 @@
     <string name="catalog_all_letters">すべて</string>
     <string name="catalog_all_pos">品詞すべて</string>
     <string name="catalog_count">%1$d 語</string>
+    <string name="catalog_load_failed">カタログを読み込めませんでした</string>
+    <string name="catalog_retry">再試行</string>
+    <string name="deck_starter">はじめての50語</string>
     <string name="word_not_found">単語が見つかりません</string>
     <string name="word_en_def">英語の定義</string>
     <string name="word_show_en_def">英語の定義を表示</string>
@@ -24,6 +27,8 @@
     <string name="deck_title">タイトル</string>
     <string name="deck_builtin">組み込み</string>
     <string name="deck_delete">デッキを削除</string>
+    <string name="deck_delete_confirm_title">このデッキを削除しますか？</string>
+    <string name="deck_delete_confirm_body">デッキと中のカードが削除されます。この操作は取り消せません。</string>
     <string name="deck_virtual_hint">仮想デッキです。先頭100語をプレビュー表示しています。</string>
     <string name="card_add">カード追加</string>
     <string name="card_edit">カード編集</string>

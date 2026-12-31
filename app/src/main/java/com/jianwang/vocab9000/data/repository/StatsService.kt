@@ -96,12 +96,12 @@ class StatsService(
             if (deck.isBuiltIn) {
                 val (learned, total) = seed.builtInStats(deck)
                 val due = seed.dueCount(deck)
-                DeckProgress(deck.id, localizedDeckTitle(deck.title), learned, total, due)
+                DeckProgress(deck.id, deck.title, learned, total, due)
             } else {
                 val deckCards = cards.filter { it.deckId == deck.id }
                 DeckProgress(
                     deck.id,
-                    localizedDeckTitle(deck.title),
+                    deck.title,
                     deckCards.count { it.isLearned },
                     deckCards.size,
                     deckCards.count { it.isDue(now) },
@@ -174,10 +174,8 @@ class StatsService(
             return streak
         }
 
-        fun localizedDeckTitle(title: String): String = when (title) {
-            "__seed.starter50__", "はじめての50語" -> "はじめての50語"
-            else -> title
-        }
+        fun isStarterDeckTitle(title: String): Boolean =
+            title == "__seed.starter50__" || title == "はじめての50語"
 
         fun learnedCount(
             progress: List<ProgressEntity>,

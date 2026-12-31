@@ -33,6 +33,7 @@ class SeedService(
             return
         }
         catalog.loadIfNeeded()
+        if (catalog.entries.value.isEmpty()) return
 
         val ranges = listOf(
             Triple("Longman 9000 — A–C", 'A', 'C'),
